@@ -186,7 +186,7 @@ nav.rail a[aria-current="page"]{background:var(--ink);color:var(--sheet);border-
 nav.rail a .short{display:none}
 @media (prefers-reduced-motion:reduce){nav.rail a{transition:none}}
 @media (max-width:760px){
-  nav.rail .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-block:8px}
+  nav.rail .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-block:8px}
   .tabgroup{display:contents}
   .tabgroup + .tabgroup{border-left:0;padding-left:0}
   .glabel{display:none}
@@ -247,6 +247,39 @@ nav.rail a[aria-current="page"]{background:var(--accent);border-color:var(--acce
 .pickbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent)}
 .bar i,.pct i{background:linear-gradient(90deg,#f08a3c,var(--accent))}
+/* ---- Graphics ---- */
+.gfxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:900px){.gfxgrid{grid-template-columns:minmax(0,1fr)}}
+.gfx{padding:18px 18px 14px;display:grid;gap:4px;min-width:0;border-top:4px solid var(--accent)}
+.gfx .gk{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.gfx h3{font-size:24px;line-height:1.05}
+.gfx .gsub{margin:2px 0 0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.gfx .gplot{margin-top:10px;min-height:120px}
+.gfx .gplot svg{display:block;width:100%;height:auto;overflow:visible}
+.gfx .gfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.gfx .gbrand{font-family:var(--f-display);font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-right:auto}
+.gfx .gbrand span{color:var(--accent)}
+.gfx .btn{padding:6px 14px;font-size:14px;min-height:36px}
+.gfx .gmsg{font-size:12px;color:var(--muted);flex-basis:100%;text-align:right}
+.gfx .gmsg:empty{display:none}
+.gfx details{font-size:13px}
+.gfx details summary{cursor:pointer;color:var(--accent);font-weight:600;width:max-content;max-width:100%;padding:4px 0}
+.gfx details .tablewrap{max-height:300px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:var(--r)}
+@media (prefers-reduced-motion:no-preference){
+  .gfx .a-bar{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0)}
+  .gfx.go .a-bar{animation:gbar .9s cubic-bezier(.2,.7,.2,1) forwards}
+  .gfx .a-dot{transform-box:fill-box;transform-origin:50% 50%;opacity:0;transform:translateY(18px) scale(.3)}
+  .gfx.go .a-dot{animation:gdot .7s cubic-bezier(.2,.7,.25,1.25) forwards}
+  .gfx .a-line{stroke-dasharray:1;stroke-dashoffset:1}
+  .gfx.go .a-line{animation:gline 1.8s cubic-bezier(.4,0,.2,1) forwards}
+  .gfx .a-fade{opacity:0}
+  .gfx.go .a-fade{animation:gfade .5s ease forwards}
+  .gfx.still *{animation-duration:0s!important;animation-delay:0s!important}
+}
+@keyframes gbar{to{transform:scaleX(1)}}
+@keyframes gdot{to{opacity:1;transform:none}}
+@keyframes gline{to{stroke-dashoffset:0}}
+@keyframes gfade{to{opacity:1}}
 </style>
 
 <header class="board">
@@ -276,6 +309,7 @@ nav.rail a[aria-current="page"]{background:var(--accent);border-color:var(--acce
     <div class="tabgroup" role="group" aria-label="Stats">
       <span class="glabel">Stats</span>
       <a href="#findings"><span class="full">Findings</span><span class="short">Findings</span></a>
+      <a href="#graphics"><span class="full">Graphics</span><span class="short">Graphics</span></a>
       <a href="#players"><span class="full">Players</span><span class="short">Players</span></a>
       <a href="#teams"><span class="full">Teams</span><span class="short">Teams</span></a>
       <a href="#runs"><span class="full">Runs</span><span class="short">Runs</span></a>
@@ -290,6 +324,7 @@ nav.rail a[aria-current="page"]{background:var(--accent);border-color:var(--acce
   <div class="wrap" style="display:grid;gap:6px">
     <div><b>Off the Box Score</b> is a season-long student project. Every number is collected from public NBA game data and play-by-play, then recalculated each morning. The picks come from Claude, an AI model, made before tip-off and never changed.</div>
     <div>Definitions: a <b>run</b> is 8+ straight points while the other team scores none. <b>Clutch</b> is the last 2:00 of the 4th quarter or overtime with the margin at 5 or less. A <b>key player</b> averages 24+ minutes a game. Not affiliated with the NBA or any team.</div>
+    <div>Inspired by Kirk Goldsberry's court graphics.</div>
   </div>
 </footer>
 
@@ -318,7 +353,8 @@ function prep(raw){
     winner:g["Winner"], pick:g["Claude's Pick"], conf:num(g["Confidence"])/ (String(g["Confidence"]).includes("%")?100:1),
     correct:g["Correct?"], notes:g["Notes"], type:g["Game Type"], tv:g["National TV (1/0)"]==="1",
     awayTravel:num(g["Away Travel (mi)"]), awayTZ:num(g["Away Time Zones Crossed"]),
-    awayOut:g["Away Players Out"], homeOut:g["Home Players Out"]
+    awayOut:g["Away Players Out"], homeOut:g["Home Players Out"],
+    homeRest:num(g["Home Rest Days"]), awayRest:num(g["Away Rest Days"]), homeTravel:num(g["Home Travel (mi)"]), margin:num(g["Home Margin"])
   }));
   games.forEach(g=>{ g.done = isFinite(g.ap)&&isFinite(g.hp); if(!g.winner && g.done) g.winner = g.hp>g.ap?g.home:g.away; });
   const summary = {}; (raw.summary||[]).forEach(r=>{ if(r && r[0] && r.length>1) summary[r[0]] = r[1]; });
@@ -698,8 +734,222 @@ function bindRefs(){
   document.querySelectorAll("table.data th[data-k]").forEach(th=>th.addEventListener("click",()=>{ const k=th.dataset.k; if(RSTATE.sort===k) RSTATE.dir*=-1; else {RSTATE.sort=k; RSTATE.dir=k==="name"?1:-1;} render(); }));
 }
 
+/* ---------- Graphics ---------- */
+// Four one-question charts, drawn as SVG from data.json every time the page loads.
+const ABBR={"76ers":"PHI","Bucks":"MIL","Bulls":"CHI","Cavaliers":"CLE","Celtics":"BOS","Clippers":"LAC","Grizzlies":"MEM","Hawks":"ATL","Heat":"MIA","Hornets":"CHA","Jazz":"UTA","Kings":"SAC","Knicks":"NYK","Lakers":"LAL","Magic":"ORL","Mavericks":"DAL","Nets":"BKN","Nuggets":"DEN","Pacers":"IND","Pelicans":"NOP","Pistons":"DET","Raptors":"TOR","Rockets":"HOU","Spurs":"SAS","Suns":"PHX","Thunder":"OKC","Timberwolves":"MIN","Trail Blazers":"POR","Warriors":"GSW","Wizards":"WAS"};
+const abbr=t=>ABBR[t]||String(t||"").slice(0,3).toUpperCase();
+const FD="'Big Shoulders Display','Arial Narrow',Impact,sans-serif", FB="Barlow,system-ui,-apple-system,'Segoe UI',sans-serif", FN="'Martian Mono',ui-monospace,Menlo,monospace";
+const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
+const comma=v=>Math.round(v).toLocaleString("en-US");
+const signed=(v,d=1)=>(v>0?"+":v<0?"−":"")+fmt(Math.abs(v),d);
+const shortDate=s=>{ const [y,m,d]=s.split("-").map(Number); return new Date(Date.UTC(y,m-1,d)).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"}); };
+function gColors(){ const cs=getComputedStyle(document.documentElement); const c={}; ["sheet","paper","ink","muted","line","line-strong","accent","accent-soft","good","good-soft","bad","bad-soft"].forEach(k=>c[k]=cs.getPropertyValue("--"+k).trim()); return c; }
+function niceTicks(lo,hi,n){ const span=hi-lo, step0=span/Math.max(1,n), mag=10**Math.floor(Math.log10(step0)), r=step0/mag; const s=r<1.5?mag:r<3?2*mag:r<7?5*mag:10*mag; const out=[]; for(let v=Math.ceil(lo/s)*s; v<=hi+1e-9; v+=s) out.push(+v.toFixed(6)); return out; }
+function T(x,y,txt,o={}){ return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="${o.f||FB}" font-size="${o.s||12}" font-weight="${o.w||400}" fill="${o.c}"${o.a?` text-anchor="${o.a}"`:""}${o.cls?` class="${o.cls}"`:""}${o.st?` style="${o.st}"`:""}${o.extra||""}>${txt}</text>`; }
+function dataWindow(){ const done=D.games.filter(g=>g.done); const last=done.length?done.reduce((m,g)=>g.date>m?g.date:m,""):D.updated; return {done,last,label:`Season through ${shortDate(last)}`}; }
+
+/* 1. Rest vs travel */
+function gfxRest(){
+  const T0={}; const t=n=>T0[n]||(T0[n]={name:n,rest:[],mi:0,gp:0,marg:0,w:0,l:0});
+  dataWindow().done.forEach(g=>{ const h=t(g.home), a=t(g.away); h.gp++; a.gp++;
+    if(isFinite(g.homeRest)) h.rest.push(g.homeRest); if(isFinite(g.awayRest)) a.rest.push(g.awayRest);
+    h.mi+=nz(g.homeTravel); a.mi+=nz(g.awayTravel);
+    const m=isFinite(g.margin)?g.margin:g.hp-g.ap; h.marg+=m; a.marg-=m; if(m>0){h.w++;a.l++;} else {a.w++;h.l++;} });
+  const rows=Object.values(T0).filter(x=>x.rest.length&&x.gp).map(x=>({name:x.name,ab:abbr(x.name),rest:mean(x.rest),mi:x.mi/x.gp,marg:x.marg/x.gp,gp:x.gp,w:x.w,l:x.l}));
+  const mx=mean(rows.map(r=>r.rest)), my=mean(rows.map(r=>r.mi));
+  const sd=(k,m)=>Math.sqrt(mean(rows.map(r=>(r[k]-m)**2)))||1; const sx=sd("rest",mx), sy=sd("mi",my);
+  rows.forEach(r=>r.tired=(r.mi-my)/sy-(r.rest-mx)/sx);
+  const out=rows.slice().sort((a,b)=>b.tired-a.tired)[0];
+  return {rows,mx,my,out};
+}
+function drawRest(W,C,d){
+  const nar=W<520, R=nar?12:14, L=nar?44:56, Rm=12, Tp=12, B=46, PH=nar?300:340, H=Tp+PH+B;
+  const xs=d.rows.map(r=>r.rest), ys=d.rows.map(r=>r.mi);
+  let x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const px=(x1-x0)*.12||.2, py=(y1-y0)*.12||50; x0-=px; x1+=px; y0=Math.max(0,y0-py); y1+=py;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-Rm), Y=v=>Tp+PH-(v-y0)/(y1-y0)*PH;
+  let s="";
+  niceTicks(y0,y1,nar?4:5).forEach(v=>{ s+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.line}"/>`+T(L-6,Y(v)+4,comma(v),{a:"end",s:11,f:FN,c:C.muted}); });
+  niceTicks(x0,x1,nar?4:6).forEach(v=>{ s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Tp}" y2="${Tp+PH}" stroke="${C.line}" stroke-opacity=".6"/>`+T(X(v),Tp+PH+16,fmt(v),{a:"middle",s:11,f:FN,c:C.muted}); });
+  // quadrant split at league averages
+  s+=`<rect x="${L}" y="${Tp}" width="${X(d.mx)-L}" height="${Y(d.my)-Tp}" fill="${C["accent-soft"]}" fill-opacity=".55"/>`;
+  s+=`<line x1="${X(d.mx)}" x2="${X(d.mx)}" y1="${Tp}" y2="${Tp+PH}" stroke="${C["line-strong"]}" stroke-dasharray="4 4"/><line x1="${L}" x2="${W-Rm}" y1="${Y(d.my)}" y2="${Y(d.my)}" stroke="${C["line-strong"]}" stroke-dasharray="4 4"/>`;
+  s+=T(L+8,Tp+16,"LESS REST, MORE MILES",{s:11,w:700,c:C.accent,st:"letter-spacing:.08em"});
+  s+=T(W-Rm-8,Tp+PH-8,"MORE REST, FEWER MILES",{s:11,w:700,c:C.muted,a:"end",st:"letter-spacing:.08em"});
+  s+=T(L+(W-L-Rm)/2,H-6,"Average days of rest before a game →",{a:"middle",s:12,w:600,c:C.ink});
+  s+=`<text transform="translate(12 ${Tp+PH/2}) rotate(-90)" text-anchor="middle" font-family="${FB}" font-size="12" font-weight="600" fill="${C.ink}">Miles traveled per game →</text>`;
+  const order=d.rows.slice().sort((a,b)=>a.rest-b.rest);
+  order.forEach((r,i)=>{ const cx=X(r.rest), cy=Y(r.mi), up=r.marg>=0, isOut=r===d.out;
+    s+=`<g class="a-dot" style="animation-delay:${200+i*35}ms"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${up?C["good-soft"]:C["bad-soft"]}" stroke="${isOut?C.accent:(up?C.good:C.bad)}" stroke-width="${isOut?3:1.5}"/>`+
+      T(cx,cy+3.5,r.ab,{a:"middle",s:nar?8.5:9.5,w:700,f:FB,c:C.ink})+`</g>`; });
+  // callout
+  const o=d.out, cx=X(o.rest), cy=Y(o.mi), bw=nar?178:228, bh=46;
+  // put the callout box where it covers the fewest team circles
+  let best=null;
+  [[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ for(const gap of [24,60,100]){
+    let bx=dx>0?cx+R+gap:dx<0?cx-R-gap-bw:cx-bw/2, by=dy>0?cy+R+gap*.6:dy<0?cy-R-gap*.6-bh:cy-bh/2;
+    bx=Math.max(L+2,Math.min(W-Rm-bw-2,bx)); by=Math.max(Tp+22,Math.min(Tp+PH-bh-2,by));
+    const hits=d.rows.filter(r=>{ const x=X(r.rest), y=Y(r.mi); return x>bx-R&&x<bx+bw+R&&y>by-R&&y<by+bh+R; }).length;
+    const self=cx>bx-R-6&&cx<bx+bw+R+6&&cy>by-R-6&&cy<by+bh+R+6; const score=(self?1e6:0)+hits*1000+gap; if(!best||score<best.score) best={bx,by,score}; } });
+  const {bx,by}=best; const lx=Math.max(bx,Math.min(bx+bw,cx)), ly=cy<by?by:cy>by+bh?by+bh:by+bh/2;
+  s+=`<g class="a-fade" style="animation-delay:${200+order.length*35+200}ms"><line x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}" stroke="${C.accent}" stroke-width="1.5"/>`+
+     `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5" fill="${C.sheet}" stroke="${C.accent}" stroke-width="1.5"/>`+
+     T(bx+10,by+18,`${esc(o.name)}: ${comma(o.mi)} mi a game`,{s:12.5,w:700,c:C.ink})+
+     T(bx+10,by+35,`${fmt(o.rest)} days rest · ${o.w}-${o.l} · ${signed(o.marg)} margin`,{s:11.5,c:C.muted,f:FB})+
+     `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${o.marg>=0?C["good-soft"]:C["bad-soft"]}" stroke="${C.accent}" stroke-width="3"/>`+T(cx,cy+3.5,o.ab,{a:"middle",s:nar?8.5:9.5,w:700,c:C.ink})+`</g>`;
+  return {svg:s,H};
+}
+/* 2. Clutch leaders */
+function gfxClutch(){
+  const top=D.players.filter(p=>isFinite(p.clutch)&&p.clutch>0).sort((a,b)=>b.clutch-a.clutch||a.name.localeCompare(b.name)).slice(0,10);
+  const close=D.clutch.filter(c=>c.close).length; const scorers=D.players.filter(p=>p.clutch>0).length;
+  return {top,close,scorers};
+}
+function drawClutch(W,C,d){
+  const nar=W<520, lab=nar?0:180, rowH=nar?42:32, Tp=4, vw=36, x0=lab, x1=W-vw, max=Math.max(...d.top.map(p=>p.clutch),1);
+  let s=""; const H=Tp+d.top.length*rowH+4;
+  d.top.forEach((p,i)=>{ const y=Tp+i*rowH, by=nar?y+20:y+8, bh=nar?14:16, w=(x1-x0)*p.clutch/max;
+    s+=T(nar?0:lab-10,nar?y+14:y+20,`${esc(p.name)} <tspan fill="${C.muted}" font-weight="500">${abbr(p.team)}</tspan>`,{a:nar?null:"end",s:13,w:600,c:C.ink});
+    s+=`<rect class="a-bar" style="animation-delay:${150+i*70}ms" x="${x0}" y="${by}" width="${Math.max(2,w)}" height="${bh}" rx="3" fill="${i===0?C.accent:C.ink}" fill-opacity="${i===0?1:.4}"/>`;
+    s+=T(x0+w+6,by+bh-3,p.clutch,{s:13,w:600,f:FN,c:C.ink,cls:"a-fade",st:`animation-delay:${450+i*70}ms`}); });
+  return {svg:s,H};
+}
+/* 3. Run makers */
+function gfxRuns(){
+  const cnt={}; D.runs.forEach(r=>{ if(r.team) cnt[r.team]=(cnt[r.team]||0)+1; });
+  const teams=Object.entries(cnt).map(([team,n])=>{ const best=D.players.filter(p=>p.team===team&&isFinite(p.runPts)).sort((a,b)=>b.runPts-a.runPts)[0]; return {team,n,best}; })
+    .sort((a,b)=>b.n-a.n||a.team.localeCompare(b.team));
+  const maxPts=Math.max(...D.runs.map(r=>r.pts).filter(isFinite));
+  const bigs=D.runs.filter(r=>r.pts===maxPts).sort((a,b)=>b.no-a.no);
+  return {top:teams.slice(0,10),all:teams,big:bigs[0],ties:bigs.length,total:D.runs.length};
+}
+function drawRuns(W,C,d){
+  const nar=W<520, Tp=0, boxH=nar?70:62, rowH=40, lab=nar?0:150, vw=40, x0=lab, x1=W-vw;
+  const max=Math.max(...d.top.map(t=>t.n),1); const b=d.big; let s="";
+  if(b){ s+=`<g class="a-fade"><rect x="0" y="${Tp}" width="${W}" height="${boxH-12}" rx="6" fill="${C["accent-soft"]}"/>`+
+      T(14,Tp+(nar?38:40),`${b.pts}–0`,{f:FD,s:nar?34:38,w:900,c:C.accent})+
+      T(nar?96:112,Tp+(nar?22:24),`BIGGEST RUN OF THE SEASON${d.ties>1?` (TIED ×${d.ties})`:""}`,{s:10.5,w:700,c:C.muted,st:"letter-spacing:.1em"})+
+      T(nar?96:112,Tp+(nar?40:42),`${esc(b.team)} vs ${esc(b.opp)} · ${shortDate(b.date)} · ${esc(b.q)}`,{s:nar?12:13,w:600,c:C.ink})+`</g>`; }
+  const y0=Tp+boxH;
+  d.top.forEach((t,i)=>{ const y=y0+i*rowH, w=(x1-x0)*t.n/max, by=nar?y+18:y+6, bh=nar?12:16;
+    if(nar){ s+=T(0,y+13,`${esc(t.team)}`,{s:13,w:600,c:C.ink}); s+=T(W,y+13,t.best?`${esc(t.best.name.split(" ").slice(-1)[0]==="Jr."?t.best.name:t.best.name.replace(/^\S+\s/,""))} · ${comma(t.best.runPts)} run pts`:"",{a:"end",s:11,c:C.muted}); }
+    else { s+=T(lab-10,y+19,esc(t.team),{a:"end",s:13,w:600,c:C.ink}); }
+    s+=`<rect class="a-bar" style="animation-delay:${150+i*70}ms" x="${x0}" y="${by}" width="${Math.max(2,w)}" height="${bh}" rx="3" fill="${i===0?C.accent:C.ink}" fill-opacity="${i===0?1:.4}"/>`;
+    s+=T(x0+w+6,by+bh-2,t.n,{s:13,w:600,f:FN,c:C.ink,cls:"a-fade",st:`animation-delay:${450+i*70}ms`});
+    if(!nar&&t.best) s+=T(x0+8,by+bh+12,`Top run scorer: ${esc(t.best.name)} · ${comma(t.best.runPts)} pts`,{s:10.5,c:C.muted,cls:"a-fade",st:`animation-delay:${600+i*70}ms`}); });
+  return {svg:s,H:y0+d.top.length*rowH+(nar?0:6)};
+}
+/* 4. Claude's pick tracker */
+function gfxPicks(){
+  const byDate={}; D.games.forEach(g=>{ if(g.correct!=="1"&&g.correct!=="0") return; const x=byDate[g.date]||(byDate[g.date]={date:g.date,n:0,c:0}); x.n++; if(g.correct==="1") x.c++; });
+  let n=0,c=0; const pts=Object.values(byDate).sort((a,b)=>a.date<b.date?-1:1).map(x=>{ n+=x.n; c+=x.c; return {date:x.date,n,c,acc:c/n,dn:x.n,dc:x.c}; });
+  const done=D.games.filter(g=>g.done); const base=done.length?done.filter(g=>g.winner===g.home).length/done.length:NaN;
+  return {pts,base,n,c};
+}
+function drawPicks(W,C,d){
+  const nar=W<520, L=40, Rm=nar?62:84, Tp=14, PH=nar?220:260, B=28, H=Tp+PH+B, P=d.pts;
+  if(P.length<2) return {svg:T(0,20,"Not enough graded picks yet.",{c:C.muted}),H:40};
+  const accs=P.map(p=>p.acc); let lo=Math.floor(Math.min(.4,...accs,d.base-.05)*10)/10, hi=Math.ceil(Math.max(.8,...accs)*10)/10; lo=Math.max(0,lo); hi=Math.min(1,hi);
+  const day=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)); const t0=day(P[0].date), t1=day(P[P.length-1].date);
+  const X=s=>L+(day(s)-t0)/Math.max(1,t1-t0)*(W-L-Rm), Y=v=>Tp+PH-(v-lo)/(hi-lo)*PH;
+  let s="";
+  for(let v=lo; v<=hi+1e-9; v+=.1){ s+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.line}"/>`+T(L-6,Y(v)+4,Math.round(v*100)+"%",{a:"end",s:11,f:FN,c:C.muted}); }
+  const xt=nar?[0,P.length-1]:[0,Math.floor((P.length-1)/2),P.length-1];
+  xt.forEach((i,k)=>{ s+=T(X(P[i].date),Tp+PH+18,shortDate(P[i].date),{a:k===0?"start":k===xt.length-1?"end":"middle",s:11,f:FN,c:C.muted}); });
+  if(isFinite(d.base)){ s+=`<line class="a-fade" x1="${L}" x2="${W-Rm}" y1="${Y(d.base)}" y2="${Y(d.base)}" stroke="${C.muted}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    s+=T(W-Rm+6,Y(d.base)+4,pct(d.base,1),{s:12,w:600,f:FN,c:C.muted,cls:"a-fade"});
+    s+=T(L+6,Y(d.base)+16,"Always pick the home team",{s:11.5,w:600,c:C.muted,cls:"a-fade"}); }
+  const path=P.map((p,i)=>(i?"L":"M")+X(p.date).toFixed(1)+" "+Y(p.acc).toFixed(1)).join(" ");
+  s+=`<path class="a-line" pathLength="1" d="${path}" fill="none" stroke="${C.accent}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const e=P[P.length-1], ex=X(e.date), ey=Y(e.acc);
+  s+=`<g class="a-fade" style="animation-delay:1700ms"><circle cx="${ex}" cy="${ey}" r="5" fill="${C.accent}" stroke="${C.sheet}" stroke-width="2"/>`+
+    T(ex+8,ey-4,pct(e.acc,1),{s:nar?15:17,w:700,f:FN,c:C.accent})+T(ex+8,ey+12,`Claude ${e.c}-${e.n-e.c}`,{s:11,w:600,c:C.ink})+`</g>`;
+  return {svg:s,H};
+}
+
+const GFX=[
+  {id:"rest",k:"Travel",q:"Who's flying the most on the least rest?",get:gfxRest,draw:drawRest,
+    sub:d=>`${d.rows.length} teams · green circle = outscoring opponents, red = outscored`,
+    alt:d=>`Scatter of ${d.rows.length} teams. ${d.out.name} stand out with ${comma(d.out.mi)} miles a game on ${fmt(d.out.rest)} days of rest.`,
+    table:d=>[["Team","Rest days","Miles / game","Margin"],...d.rows.slice().sort((a,b)=>b.mi-a.mi).map(r=>[r.name,fmt(r.rest),comma(r.mi),signed(r.marg)])]},
+  {id:"clutch",k:"Clutch",q:"Who scores when it's close and late?",get:gfxClutch,draw:drawClutch,
+    sub:d=>`Points in the last 2:00 of games within 5 · ${d.close} close games`,
+    alt:d=>d.top.length?`Top 10 clutch scorers. ${d.top[0].name} leads with ${d.top[0].clutch} points.`:"No clutch points yet.",
+    table:d=>[["Player","Team","Clutch pts"],...d.top.map(p=>[p.name,p.team,p.clutch])]},
+  {id:"runs",k:"Momentum",q:"Which teams go on the most 8-0 runs?",get:gfxRuns,draw:drawRuns,
+    sub:d=>`${comma(d.total)} runs of 8-0 or more · top 10 teams`,
+    alt:d=>d.top.length?`${d.top[0].team} lead with ${d.top[0].n} runs. Biggest run: ${d.big.pts}-0 by the ${d.big.team}.`:"No runs yet.",
+    table:d=>[["Team","Runs","Top run scorer","Pts in runs"],...d.all.map(t=>[t.team,t.n,t.best?t.best.name:"–",t.best?comma(t.best.runPts):"–"])]},
+  {id:"picks",k:"Pick tracker",q:"Is Claude beating the home-team coin flip?",get:gfxPicks,draw:drawPicks,
+    sub:d=>`Running accuracy of ${d.n} graded picks · dashed line = always pick home`,
+    alt:d=>`Claude is ${d.c} for ${d.n} (${pct(d.c/d.n,1)}) against a ${pct(d.base,1)} home-team baseline.`,
+    table:d=>[["Date","Picks","Right","Running %"],...d.pts.slice().reverse().map(p=>[shortDate(p.date),p.dn,p.dc,pct(p.acc,1)])]}
+];
+const GSTATE={};
+views["graphics"]=function(){
+  const win=dataWindow();
+  return `<section class="view"><div class="head"><div class="eyebrow">Four questions, four pictures</div><h2>Graphics</h2>
+    <p class="lede">Each chart answers one question, drawn fresh from the stat sheet every morning. ${win.label}.</p></div>
+    <div class="gfxgrid">${GFX.map((g,i)=>{ const d=g.get(); GSTATE[g.id]={g,d}; const tb=g.table(d);
+      return `<article class="sheet gfx" id="gfx-${g.id}" aria-labelledby="gfx-${g.id}-t">
+        <div class="gk">${i+1} / 4 · ${esc(g.k)}</div>
+        <h3 id="gfx-${g.id}-t">${esc(g.q)}</h3>
+        <p class="gsub">${esc(win.label)} · ${esc(g.sub(d))}</p>
+        <div class="gplot" role="img" aria-label="${esc(g.alt(d))}"></div>
+        <details><summary>See the numbers</summary><div class="tablewrap"><table class="data"><thead><tr>${tb[0].map(h=>`<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${tb.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
+        <div class="gfoot"><span class="gbrand">Off the <span>Box</span> Score</span><button class="btn gcopy" type="button" data-g="${g.id}">Copy image</button><span class="gmsg" aria-live="polite"></span></div>
+      </article>`; }).join("")}</div></section>`;
+};
+function paintGraphics(animate){
+  const C=gColors();
+  GFX.forEach(g=>{ const el=$("#gfx-"+g.id); if(!el) return; const plot=$(".gplot",el); const W=Math.round(Math.max(280,Math.min(760,plot.clientWidth||340)));
+    const st=GSTATE[g.id]; const r=g.draw(W,C,st.d); st.W=W; st.H=r.H; st.svg=r.svg; st.C=C;
+    plot.innerHTML=`<svg viewBox="0 0 ${W} ${r.H}" width="${W}" height="${r.H}" aria-hidden="true" focusable="false">${r.svg}</svg>`;
+    if(!animate){ el.classList.add("go","still"); } });
+}
+let gObs=null, gW=0;
+function bindGraphics(){
+  paintGraphics(true); gW=window.innerWidth;
+  const cards=[...document.querySelectorAll(".gfx")];
+  if(gObs) gObs.disconnect();
+  if("IntersectionObserver" in window){ gObs=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("go"); gObs.unobserve(e.target); } }),{threshold:.25}); cards.forEach(c=>gObs.observe(c)); }
+  else cards.forEach(c=>c.classList.add("go"));
+  document.querySelectorAll(".gcopy").forEach(b=>b.addEventListener("click",()=>copyGraphic(b)));
+}
+window.addEventListener("resize",()=>{ if(current()!=="graphics"||!D||Math.abs(window.innerWidth-gW)<40) return; gW=window.innerWidth; paintGraphics(false); });
+if(window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{ if(current()==="graphics"&&D) paintGraphics(false); });
+
+// Card -> standalone SVG (title, subtitle, chart, brand line) -> PNG.
+function cardSVG(id){
+  // exports are always drawn at a fixed 640px width, whatever the screen size
+  const st=GSTATE[id], C=gColors(), W=640, r=st.g.draw(W,C,st.d), P=24, head=84, foot=44, Wt=W+P*2, Ht=head+r.H+foot+P;
+  const sub=$("#gfx-"+id+" .gsub").textContent;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Wt}" height="${Ht}" viewBox="0 0 ${Wt} ${Ht}">
+    <rect width="${Wt}" height="${Ht}" fill="${C.sheet}"/><rect width="${Wt}" height="4" fill="${C.accent}"/>
+    ${T(P,P+16,esc(st.g.k.toUpperCase()),{s:11,w:700,c:C.accent,st:"letter-spacing:.14em"})}
+    ${T(P,P+44,esc(st.g.q.toUpperCase()),{f:FD,s:26,w:800,c:C.ink})}
+    ${T(P,P+66,esc(sub),{s:12.5,c:C.muted})}
+    <g transform="translate(${P} ${head+8})">${r.svg}</g>
+    <line x1="${P}" x2="${Wt-P}" y1="${Ht-foot}" y2="${Ht-foot}" stroke="${C.line}"/>
+    ${T(P,Ht-16,"OFF THE BOX SCORE",{f:FD,s:14,w:800,c:C.ink,st:"letter-spacing:.06em"})}
+    ${T(Wt-P,Ht-16,"Data: data.json, updated daily",{a:"end",s:11,c:C.muted})}</svg>`;
+}
+function graphicPNG(id){
+  return new Promise((res,rej)=>{ const svg=cardSVG(id); const img=new Image(); const m=/width="(\d+)" height="(\d+)"/.exec(svg);
+    img.onload=()=>{ const k=2, cv=document.createElement("canvas"); cv.width=+m[1]*k; cv.height=+m[2]*k; const cx=cv.getContext("2d"); cx.scale(k,k); cx.drawImage(img,0,0); cv.toBlob(b=>b?res(b):rej(new Error("toBlob")),"image/png"); };
+    img.onerror=()=>rej(new Error("svg load")); img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); });
+}
+function copyGraphic(btn){
+  const id=btn.dataset.g, msg=btn.parentElement.querySelector(".gmsg"); msg.textContent="Making image…";
+  const download=blobP=>blobP.then(b=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`off-the-box-score-${id}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); msg.textContent="Copying isn't allowed here, so the image was downloaded instead."; });
+  const blobP=graphicPNG(id);
+  if(navigator.clipboard&&window.ClipboardItem){
+    navigator.clipboard.write([new ClipboardItem({"image/png":blobP})]).then(()=>{ msg.textContent="Image copied. Paste it anywhere."; },()=>download(blobP).catch(()=>{ msg.textContent="Couldn't make the image in this browser."; }));
+  } else download(blobP).catch(()=>{ msg.textContent="Couldn't make the image in this browser."; });
+}
+
 /* ---------- router ---------- */
-const BIND={"beat-the-ai":bindBeat,"mystery-player":bindPuzzle,"higher-lower":bindHL,"players":bindPlayers,"teams":bindTeams,"refs":bindRefs};
+const BIND={"graphics":bindGraphics,"beat-the-ai":bindBeat,"mystery-player":bindPuzzle,"higher-lower":bindHL,"players":bindPlayers,"teams":bindTeams,"refs":bindRefs};
 function current(){ const h=location.hash.slice(1); return views[h]?h:"beat-the-ai"; }
 function render(){
   if(!D) return; const v=current();
